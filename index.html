@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>财小搭</title>
+<style>
+  :root{
+    --blue:#2F80ED;
+    --blue-dark:#1B5FD1;
+    --green:#27AE60;
+    --green-dark:#168346;
+    --mint:#EAF8F0;
+    --red:#EB5757;
+    --orange:#F2994A;
+    --yellow:#F2C94C;
+    --bg:#F6F8FA;
+    --card:#FFFFFF;
+    --line:#E7EBF0;
+    --text:#152033;
+    --sub:#687386;
+    --soft-blue:#EAF3FF;
+    --shadow:0 18px 40px rgba(27,42,74,.12);
+    --shadow-2:0 10px 24px rgba(47,128,237,.18);
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",Arial,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(circle at 20% 12%, rgba(47,128,237,.20), transparent 34%),
+      radial-gradient(circle at 86% 18%, rgba(39,174,96,.18), transparent 28%),
+      linear-gradient(135deg,#EEF4FF 0%,#F8FBF7 52%,#EEF7F1 100%);
+    overflow-x:hidden;
+    display:grid;
+    place-items:center;
+    padding:24px;
+  }
+  button,input{font:inherit}
+  button{cursor:pointer}
+
+  /* ============== Phone shell ============== */
+  .phone{
+    width:375px;
+    height:812px;
+    flex:0 0 375px;
+    border-radius:44px;
+    padding:10px;
+    background:linear-gradient(145deg,#0A1020,#1D2638 46%,#0B1325);
+    box-shadow:0 32px 90px rgba(6,16,38,.38), inset 0 0 0 1px rgba(255,255,255,.08);
+    position:relative;
+  }
+  .phone-inner{
+    width:100%;height:100%;
+    position:relative;
+    overflow:hidden;
+    border-radius:35px;
+    background:var(--bg);
+    isolation:isolate;
+  }
+  .phone-inner::before{
+    content:"";
+    position:absolute;
+    width:260px;height:260px;
+    border-radius:999px;
+    left:-94px;top:-108px;
+    background:radial-gradient(circle, rgba(47,128,237,.36), rgba(47,128,237,0) 68%);
+    z-index:0;
+  }
+  .phone-inner::after{
+    content:"";
+    position:absolute;
+    width:220px;height:220px;
+    border-radius:999px;
+    right:-96px;bottom:58px;
+    background:radial-gradient(circle, rgba(39,174,96,.25), rgba(39,174,96,0) 70%);
+    z-index:0;
+  }
+  .statusbar{
+    height:44px;
+    position:absolute;
+    top:0;left:0;right:0;
+    z-index:15;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 22px;
+    font-size:12px;
+    font-weight:850;
+    color:#142033;
+    pointer-events:none;
+  }
+  .island{
+    position:absolute;
+    top:10px;left:50%;
+    transform:translateX(-50%);
+    width:122px;height:34px;
+    background:#0F172A;
+    border-radius:999px;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .battery{display:flex;align-items:center;gap:4px}
+  .battery-icon{width:20px;height:10px;border:1.6px solid #152033;border-radius:3px;position:relative}
+  .battery-icon::after{content:"";position:absolute;right:-4px;top:2px;width:2px;height:5px;background:#152033;border-radius:0 2px 2px 0}
+  .battery-icon span{display:block;width:14px;height:6px;margin:1px;background:#27AE60;border-radius:1.5px}
+
+  /* ============== Screens ============== */
+  .screen{
+    position:absolute;
+    z-index:2;
+    inset:44px 0 0 0;
+    display:none;
+    padding:12px 18px 28px;
+    overflow-y:auto;
+    scrollbar-width:none;
+    background:linear-gradient(180deg,rgba(246,248,250,.40),#F6F8FA 35%);
+  }
+  .screen::-webkit-scrollbar{display:none}
+  .screen.active{display:block;animation:screenIn .28s ease-out both}
+  @keyframes screenIn{from{opacity:0;transform:translateY(10px) scale(.992)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+  /* Chat screen is full-bleed - no padding */
+  .screen.chat-screen{padding:44px 0 0 0;inset:0}
+
+  .top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+  .back{
+    border:0;
+    background:rgba(255,255,255,.78);
+    color:#526173;
+    height:34px;
+    min-width:34px;
+    padding:0 10px;
+    border-radius:999px;
+    box-shadow:0 8px 18px rgba(17,24,39,.06);
+    font-weight:850;
+  }
+  .step-dots{display:flex;gap:5px;align-items:center}
+  .step-dots i{
+    display:block;
+    width:7px;height:7px;
+    border-radius:50%;
+    background:#D6DEEB;
+    transition:all .25s ease;
+  }
+  .step-dots i.on{background:var(--blue);width:18px;border-radius:99px}
+  .step-dots i.done{background:var(--green)}
+
+  h1,h2,h3,p{margin-top:0}
+  h1{font-size:32px;line-height:1.05;margin-bottom:6px;letter-spacing:-.055em;font-weight:950}
+  h2{font-size:23px;line-height:1.18;margin-bottom:6px;letter-spacing:-.045em;font-weight:950}
+  h3{font-size:16px;line-height:1.35;margin:16px 0 10px;font-weight:900}
+  p{color:var(--sub);line-height:1.65;font-size:13.5px;margin-bottom:0}
+
+  /* ============== Hero ============== */
+  .hero{
+    position:relative;
+    padding:22px 18px 18px;
+    margin-bottom:14px;
+    border-radius:28px;
+    color:#fff;
+    background:
+      radial-gradient(circle at 80% 20%, rgba(255,255,255,.32), transparent 28%),
+      linear-gradient(135deg,#2F80ED 0%,#1557C7 52%,#1A9C64 100%);
+    box-shadow:0 18px 44px rgba(47,128,237,.32);
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:auto -44px -74px auto;width:180px;height:180px;border-radius:50%;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.20)
+  }
+  .hero::after{
+    content:"";position:absolute;left:18px;right:18px;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent)
+  }
+  .brand-mini{font-size:11px;font-weight:950;letter-spacing:.22em;color:rgba(255,255,255,.78);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .brand-mini::before{content:"";width:18px;height:2px;background:rgba(255,255,255,.78);border-radius:2px}
+  .hero h1{color:#fff;position:relative;z-index:1;font-size:30px}
+  .hero-sub{position:relative;z-index:1;font-size:14px;font-weight:600;color:rgba(255,255,255,.86);margin-top:4px}
+  .hero-metrics{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px}
+  .hero-metric{padding:12px 8px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(8px)}
+  .hero-metric b{display:block;font-size:18px;line-height:1;color:#fff;letter-spacing:-.02em}
+  .hero-metric span{display:block;font-size:11px;color:rgba(255,255,255,.78);margin-top:6px;letter-spacing:.04em}
+
+  /* compact hero with balance on the right */
+  .hero.compact{padding:18px 16px 16px}
+  .hero.compact h1{font-size:26px;margin-bottom:2px}
+  .hero.compact .hero-sub{font-size:12.5px;margin-top:3px}
+  .hero-top{position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .hero-balance{text-align:right;flex:0 0 auto}
+  .hero-balance span{display:block;font-size:10.5px;color:rgba(255,255,255,.72);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  .hero-balance b{display:flex;align-items:baseline;justify-content:flex-end;gap:2px;color:#fff;font-size:36px;letter-spacing:-.05em;line-height:1;margin-top:3px;font-weight:950;font-variant-numeric:tabular-nums}
+  .hero-balance b .u{font-size:12px;font-weight:700;color:rgba(255,255,255,.78);letter-spacing:0;margin-left:2px}
+  .hero-balance em{display:block;font-style:normal;font-size:11px;color:rgba(255,255,255,.82);font-weight:700;margin-top:4px}
+
+  /* snapshot card */
+  .snapshot-card{padding:14px 14px 12px}
+  .snapshot{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .snap-item{position:relative;padding:2px 0 0;text-align:left}
+  .snap-item + .snap-item::before{content:"";position:absolute;left:-5px;top:6px;bottom:6px;width:1px;background:#EAF0F7}
+  .snap-item span{display:block;font-size:11px;color:var(--sub);font-weight:700;letter-spacing:.02em}
+  .snap-item b{display:flex;align-items:baseline;gap:2px;font-size:21px;line-height:1.05;letter-spacing:-.04em;margin-top:6px;color:#152033;font-variant-numeric:tabular-nums;font-weight:950}
+  .snap-item b .u{font-size:11px;font-weight:700;color:var(--sub);letter-spacing:0}
+  .snap-item em{display:inline-block;font-style:normal;font-size:10.5px;font-weight:850;margin-top:5px;padding:2px 6px;border-radius:6px;letter-spacing:.02em}
+  .snap-item .trend.up{background:#EAF8F0;color:var(--green)}
+  .snap-item .trend.down{background:#EAF3FF;color:#155FC9}
+
+  /* week saving micro chart */
+  .week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:4px}
+  .day{
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    padding:9px 0 8px;
+    border-radius:13px;
+    background:#F4F7FB;
+    border:1px solid #ECF1F7;
+    transition:all .18s ease;
+  }
+  .day b{font-size:14px;font-weight:900;color:#9BA8BB;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .day span{font-size:10.5px;color:#9BA8BB;font-weight:800}
+  .day.done{background:#EAF8F0;border-color:rgba(39,174,96,.22)}
+  .day.done b{color:var(--green)}
+  .day.done span{color:#3A8F62}
+  .day.active{background:linear-gradient(135deg,#EAF3FF,#DCEBFF);border-color:rgba(47,128,237,.45);box-shadow:0 8px 16px rgba(47,128,237,.18)}
+  .day.active b{color:var(--blue);font-size:15px}
+  .day.active span{color:var(--blue)}
+
+  /* feature grid (2x2) */
+  .feature-grid{
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;
+  }
+  .feature-cell{
+    background:rgba(255,255,255,.92);
+    border:1px solid rgba(231,235,240,.92);
+    border-radius:18px;
+    padding:14px 14px 12px;
+    box-shadow:0 8px 20px rgba(18,32,56,.06);
+    display:flex;flex-direction:column;gap:6px;
+    cursor:pointer;
+    transition:all .18s ease;
+    position:relative;
+    backdrop-filter:blur(12px);
+  }
+  .feature-cell:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(18,32,56,.10)}
+  .feature-cell .feature-mark{
+    width:24px;height:5px;border-radius:4px;margin-bottom:2px;
+  }
+  .feature-cell .feature-mark.purple{background:linear-gradient(90deg,#7C5CE6,#9D7BF4)}
+  .feature-cell b{font-size:14.5px;letter-spacing:-.01em}
+  .feature-cell span{font-size:10.5px;color:var(--sub);font-weight:800;letter-spacing:.12em}
+  .feature-cell::after{
+    content:"›";
+    position:absolute;right:13px;top:11px;
+    color:#C2CCD9;font-weight:800;font-size:16px;
+    transition:transform .18s ease,color .18s ease;
+  }
+  .feature-cell:hover::after{color:var(--blue);transform:translateX(3px)}
+
+  /* ============== Cards ============== */
+  .card{
+    background:rgba(255,255,255,.92);
+    border:1px solid rgba(231,235,240,.92);
+    border-radius:var(--radius);
+    padding:15px;
+    margin:12px 0;
+    box-shadow:0 10px 26px rgba(18,32,56,.07);
+    backdrop-filter:blur(12px);
+  }
+  .card.tight{padding:12px;margin:10px 0}
+  .card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .card-title b{font-size:15px}
+  .card-title span{font-size:12px;color:var(--sub);font-weight:800}
+
+  /* ============== Feature row (no emoji) ============== */
+  .feature{
+    display:flex;
+    gap:14px;
+    align-items:center;
+    transition:transform .18s ease, box-shadow .18s ease;
+    cursor:pointer;
+  }
+  .feature:active,.pressable:active{transform:scale(.985)}
+  .feature-mark{
+    width:6px;
+    height:42px;
+    border-radius:6px;
+    flex:0 0 auto;
+    background:linear-gradient(180deg,var(--blue),#1769E5);
+  }
+  .feature-mark.green{background:linear-gradient(180deg,var(--green),#168346)}
+  .feature-mark.orange{background:linear-gradient(180deg,#F2994A,#E07418)}
+  .feature b{display:block;font-size:15.5px;margin-bottom:3px}
+  .feature .feature-meta{font-size:12px;color:var(--sub);font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .feature .chev{margin-left:auto;color:#BAC7D8;font-weight:800}
+
+  /* ============== Buttons ============== */
+  .btn{
+    width:100%;
+    border:0;
+    min-height:50px;
+    border-radius:17px;
+    background:linear-gradient(135deg,var(--blue),#1769E5);
+    color:#fff;
+    font-size:15px;
+    font-weight:950;
+    letter-spacing:.02em;
+    box-shadow:var(--shadow-2);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    margin-top:14px;
+    transition:transform .16s ease, box-shadow .16s ease, filter .16s ease;
+  }
+  .btn:active{transform:translateY(1px) scale(.988);filter:saturate(1.08)}
+  .btn.secondary{background:#fff;color:var(--blue);border:1px solid rgba(47,128,237,.20);box-shadow:0 8px 18px rgba(47,128,237,.08)}
+  .btn.green{background:linear-gradient(135deg,var(--green),#15915A);box-shadow:0 12px 24px rgba(39,174,96,.24)}
+  .btn.ghost{background:#F2F6FB;color:#435062;box-shadow:none;border:1px solid #E5EBF2}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn-row .btn{margin-top:0}
+
+  /* ============== Profile questions ============== */
+  .question{margin-top:16px}
+  .question h3{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:15px}
+  .qno{
+    display:grid;place-items:center;
+    width:24px;height:24px;
+    border-radius:8px;
+    background:var(--soft-blue);
+    color:var(--blue);
+    font-size:12px;font-weight:950;
+    font-variant-numeric:tabular-nums;
+  }
+  .option-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .option-grid.one{grid-template-columns:1fr}
+  .option{
+    min-height:42px;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    border-radius:14px;
+    padding:10px 12px;
+    background:#fff;
+    border:1px solid #E4EAF1;
+    color:#344154;
+    font-size:13px;
+    font-weight:750;
+    box-shadow:0 6px 16px rgba(17,24,39,.04);
+    transition:background .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease;
+    text-align:left;
+  }
+  .option::before{
+    content:"";
+    width:14px;height:14px;
+    border-radius:50%;
+    border:1.8px solid #BAC7D8;
+    flex:0 0 auto;
+    transition:all .18s ease;
+  }
+  .option:hover{border-color:rgba(47,128,237,.32);transform:translateY(-1px)}
+  .option.selected{
+    border-color:rgba(47,128,237,.58);
+    background:#EAF3FF;
+    color:#155FC9;
+    box-shadow:0 8px 18px rgba(47,128,237,.16);
+  }
+  .option.selected::before{
+    border-color:var(--blue);
+    background:var(--blue);
+    box-shadow:inset 0 0 0 3px #EAF3FF;
+  }
+
+  .note-box{
+    display:flex;gap:12px;align-items:flex-start;
+    background:linear-gradient(135deg,#F2F8FF,#F6FFF9);
+    border:1px solid rgba(47,128,237,.16);
+    border-radius:18px;
+    padding:14px;
+    margin-top:16px;
+  }
+  .note-mark{
+    width:4px;align-self:stretch;
+    border-radius:4px;
+    background:linear-gradient(180deg,var(--blue),var(--green));
+    flex:0 0 auto;
+  }
+  .note-box b{font-size:13px;display:block;margin-bottom:3px}
+  .note-box p{font-size:12.5px}
+
+  /* ============== Import / Upload ============== */
+  .upload-grid{display:grid;gap:10px;margin:14px 0}
+  .upload-card{
+    border:1px solid #DFE7F2;
+    background:#fff;
+    border-radius:18px;
+    padding:14px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    box-shadow:0 8px 20px rgba(17,24,39,.05);
+    transition:all .18s ease;
+    text-align:left;
+    width:100%;
+  }
+  .upload-card:hover{border-color:rgba(47,128,237,.30);transform:translateY(-1px);box-shadow:0 12px 24px rgba(47,128,237,.10)}
+  .upload-mark{
+    width:36px;height:36px;
+    border-radius:12px;
+    flex:0 0 auto;
+    position:relative;
+    background:#EAF3FF;
+    overflow:hidden;
+  }
+  .upload-mark.green{background:#EAF8F0}
+  .upload-mark.yellow{background:#FFF7D6}
+  .upload-mark::before{
+    content:"";position:absolute;inset:8px;border-radius:6px;
+    background:linear-gradient(135deg,var(--blue),#7BB6FF);
+  }
+  .upload-mark.green::before{background:linear-gradient(135deg,var(--green),#72D79E)}
+  .upload-mark.yellow::before{background:linear-gradient(135deg,#F2C94C,#FCE38A)}
+  .upload-mark::after{
+    content:"";position:absolute;
+    left:50%;top:50%;
+    width:14px;height:2px;
+    background:rgba(255,255,255,.95);
+    border-radius:2px;
+    transform:translate(-50%,-50%);
+  }
+  .upload-card b{display:block;font-size:14px}
+  .upload-card span{font-size:12px;color:var(--sub)}
+
+  /* ============== Tables ============== */
+  table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;background:#fff;border:1px solid #E7EBF0;border-radius:16px;overflow:hidden;box-shadow:0 8px 20px rgba(17,24,39,.05)}
+  th,td{padding:9px 10px;border-bottom:1px solid #EEF2F6;text-align:left;font-variant-numeric:tabular-nums}
+  th{background:#F1F6FB;color:#536276;font-size:11px;letter-spacing:.06em;font-weight:850}
+  tr:last-child td{border-bottom:0}
+  td:last-child,th:last-child{text-align:right;font-weight:850;color:#1E2B3B}
+  tbody tr{transition:background .18s ease}
+  tbody tr:hover{background:#F6FAFF}
+
+  /* ============== Data grid ============== */
+  .data-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+  .data-card{
+    background:#fff;
+    border-radius:18px;
+    padding:14px;
+    border:1px solid #E7EBF0;
+    box-shadow:0 8px 20px rgba(18,32,56,.06);
+    position:relative;
+    overflow:hidden;
+  }
+  .data-card::before{
+    content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;
+    background:var(--blue);
+  }
+  .data-card.warn::before{background:var(--orange)}
+  .data-card.good::before{background:var(--green)}
+  .data-card > span{display:block;color:var(--sub);font-size:12px;font-weight:750}
+  .data-card b{display:flex;align-items:baseline;gap:3px;font-size:28px;margin-top:6px;letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1;font-weight:950}
+  .data-card b .countup,.data-card b > span{font-size:inherit;font-weight:inherit;color:inherit}
+  .data-card b .u{font-size:11px;font-weight:800;color:var(--sub);letter-spacing:0;margin-left:1px}
+  .data-card.good b{color:var(--green)}
+  .data-card.good b .u{color:rgba(39,174,96,.7)}
+  .data-card.warn b{color:var(--orange)}
+  .data-card.warn b .u{color:rgba(242,153,74,.75)}
+
+  /* ============== Bars / chart ============== */
+  .chart-card{padding:14px 14px 9px}
+  .bar-row{margin:12px 0}
+  .bar-label{display:flex;justify-content:space-between;margin-bottom:7px;font-size:12.5px;color:#4A5667}
+  .bar-label b{font-size:13.5px;color:#253144}
+  .bar-label .v{font-variant-numeric:tabular-nums}
+  .bar-track{height:12px;border-radius:999px;background:#E8EEF5;overflow:hidden}
+  .bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--blue),#7BB6FF);width:0;transition:width 1s cubic-bezier(.4,1.2,.4,1)}
+  .bar-fill.green{background:linear-gradient(90deg,var(--green),#72D79E)}
+  .bar-fill.orange{background:linear-gradient(90deg,var(--orange),#FFD08B)}
+  .bar-fill.red{background:linear-gradient(90deg,#EB5757,#FF9A9A)}
+
+  /* ============== AI diagnosis card ============== */
+  .diagnosis{
+    position:relative;
+    overflow:hidden;
+    border:1px solid rgba(47,128,237,.16);
+    background:linear-gradient(160deg,#FFFFFF 0%,#F4F9FF 60%,#F6FFF9 100%);
+  }
+  .diagnosis::before{
+    content:"AI";
+    position:absolute;right:14px;top:10px;
+    color:rgba(47,128,237,.07);
+    font-weight:950;font-size:52px;letter-spacing:-.08em;
+  }
+  .tag{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;background:#EAF8F0;color:#147A39;font-size:12px;font-weight:950}
+  .tag.blue{background:#EAF3FF;color:#155FC9}
+  .tag.orange{background:#FFF4E8;color:#A95C11}
+  .tag.red{background:#FFF1F1;color:#C94141}
+  .tag.dark{background:#172033;color:#fff}
+  .tag::before{
+    content:"";width:6px;height:6px;border-radius:50%;
+    background:currentColor;
+    opacity:.85;
+  }
+  .ai-text{
+    position:relative;z-index:1;
+    color:#39485A;font-size:13.2px;line-height:1.78;
+    white-space:pre-line;
+    min-height:1.6em;
+  }
+  .ai-text b{color:#142033}
+  .ai-text .caret{display:inline-block;width:6px;height:14px;background:var(--blue);vertical-align:-2px;margin-left:2px;animation:blink 1s steps(2,end) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .suggest-list{counter-reset:item;display:grid;gap:8px;margin-top:10px}
+  .suggest-list div{
+    position:relative;
+    padding:11px 12px 11px 40px;
+    border-radius:14px;
+    background:#fff;
+    border:1px solid #EBF0F5;
+    color:#425166;
+    font-size:12.8px;font-weight:720;
+    transition:transform .18s ease;
+  }
+  .suggest-list div:hover{transform:translateX(2px)}
+  .suggest-list div::before{
+    counter-increment:item;
+    content:counter(item);
+    position:absolute;left:12px;top:10px;
+    width:20px;height:20px;border-radius:7px;
+    background:#EAF3FF;color:var(--blue);
+    display:grid;place-items:center;
+    font-size:11px;font-weight:950;
+    font-variant-numeric:tabular-nums;
+  }
+
+  /* ============== Plan ============== */
+  .plan-hero{
+    background:linear-gradient(135deg,#1D9A5F,#27AE60 52%,#60D990);
+    border:0;color:#fff;
+    box-shadow:0 18px 36px rgba(39,174,96,.25);
+  }
+  .plan-hero p,.plan-hero span{color:rgba(255,255,255,.82)}
+  .plan-hero .row-line{border-bottom-color:rgba(255,255,255,.18)}
+  .plan-hero .row-line span:first-child{color:rgba(255,255,255,.76)}
+
+  .row-line{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #E1E7F0;font-size:13px}
+  .row-line:last-child{border-bottom:0}
+  .row-line span:first-child{color:var(--sub)}
+  .row-line b{font-size:14px;font-variant-numeric:tabular-nums}
+
+  .plan-options{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
+  .plan-card{
+    position:relative;
+    border:1px solid #E4EBF3;
+    background:#fff;
+    border-radius:20px;
+    padding:14px;
+    box-shadow:0 8px 20px rgba(17,24,39,.05);
+    cursor:pointer;
+    transition:all .2s ease;
+  }
+  .plan-card:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(17,24,39,.10)}
+  .plan-card.recommended{
+    border-color:rgba(39,174,96,.50);
+    background:linear-gradient(135deg,#FFFFFF,#F1FFF6);
+    box-shadow:0 14px 26px rgba(39,174,96,.13);
+  }
+  .plan-card b{font-size:15px;display:block;margin-bottom:3px}
+  .plan-card p{font-size:12.8px;margin-top:2px}
+  .plan-card .tag{position:absolute;right:12px;top:12px}
+
+  .task{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #EEF2F6}
+  .task:last-child{border-bottom:0}
+  .task-mark{
+    width:4px;height:30px;border-radius:4px;flex:0 0 auto;
+    background:linear-gradient(180deg,var(--blue),#1769E5);
+  }
+  .task-mark.green{background:linear-gradient(180deg,var(--green),#168346)}
+  .task-mark.orange{background:linear-gradient(180deg,#F2994A,#E07418)}
+  .task b{display:block;font-size:13.5px}
+  .task span{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+  .task .amt{margin-left:auto;font-size:13px;font-weight:900;color:#1E2B3B;font-variant-numeric:tabular-nums}
+
+  .progress-head{display:flex;justify-content:space-between;align-items:flex-end;margin:6px 0 10px}
+  .progress-head b{font-size:17px;font-variant-numeric:tabular-nums}
+  .progress-head span{font-size:12px;color:var(--green);font-weight:900;font-variant-numeric:tabular-nums}
+  .progress-track{height:14px;border-radius:999px;background:#E7EDF3;overflow:hidden;position:relative}
+  .progress-fill{
+    height:100%;
+    width:0%;
+    border-radius:inherit;
+    background:linear-gradient(90deg,var(--green),#76D99D);
+    position:relative;
+    transition:width 1.2s cubic-bezier(.4,1.2,.4,1);
+  }
+  .progress-fill::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);
+    animation:shine 1.8s ease-in-out infinite;
+  }
+  @keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+  /* ============== Coze chat container ============== */
+  .chat-header{
+    height:54px;
+    display:flex;align-items:center;gap:10px;
+    padding:0 16px;
+    background:rgba(255,255,255,.94);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid #E7EBF0;
+    position:relative;z-index:3;
+  }
+  .chat-header .avatar{
+    width:36px;height:36px;border-radius:12px;
+    background:linear-gradient(135deg,var(--blue),var(--green));
+    display:grid;place-items:center;
+    color:#fff;font-weight:900;font-size:14px;
+    letter-spacing:.02em;
+    box-shadow:0 6px 14px rgba(47,128,237,.22);
+  }
+  .chat-header .who b{display:block;font-size:14px;letter-spacing:-.01em}
+  .chat-header .who span{font-size:11px;color:var(--green);font-weight:800;display:flex;align-items:center;gap:5px}
+  .chat-header .who span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(39,174,96,.18)}
+  .chat-header .back{background:transparent;box-shadow:none;color:#526173;padding:0}
+  .chat-new{
+    margin-left:auto;
+    border:1px solid #D7E5F8;
+    background:#F2F7FF;
+    color:var(--blue);
+    border-radius:999px;
+    height:30px;
+    padding:0 10px;
+    font-size:12px;
+    font-weight:900;
+    box-shadow:none;
+  }
+  #cozeRoot{
+    position:absolute;
+    left:0;right:0;top:98px;bottom:0;
+    z-index:2;
+    background:#fff;
+  }
+  #cozeRoot iframe{border-radius:0 !important}
+  .chat-loading{
+    position:absolute;left:0;right:0;top:98px;bottom:0;
+    z-index:5;
+    background:#F6F8FA;
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;gap:10px;
+    color:var(--sub);font-size:12px;font-weight:700;
+  }
+  .chat-loading.hidden{display:none}
+  .chat-loading .loader{width:36px;height:36px;border-radius:50%;border:3px solid #DCE8F7;border-top-color:var(--blue);animation:spin .8s linear infinite}
+
+  /* ============== Toast / loading ============== */
+  .float{
+    position:absolute;
+    z-index:20;
+    right:18px;bottom:24px;
+    border:0;
+    border-radius:999px;
+    background:linear-gradient(135deg,#172033,#2F80ED);
+    color:#fff;
+    min-height:44px;
+    padding:0 16px;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    box-shadow:0 14px 30px rgba(47,128,237,.36);
+    font-size:13px;
+    font-weight:950;
+    letter-spacing:.02em;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .float:hover{transform:translateY(-2px);box-shadow:0 18px 34px rgba(47,128,237,.42)}
+  .float::before{
+    content:"";width:8px;height:8px;border-radius:50%;
+    background:#4ADE80;box-shadow:0 0 0 3px rgba(74,222,128,.28);
+  }
+
+  .toast{
+    position:absolute;
+    z-index:30;
+    left:20px;right:20px;bottom:26px;
+    background:#111827;color:#fff;
+    padding:14px 16px;
+    border-radius:16px;
+    box-shadow:0 16px 34px rgba(17,24,39,.28);
+    text-align:center;
+    font-size:13px;
+    line-height:1.45;
+    display:none;
+    font-weight:600;
+  }
+  .toast.show{display:block;animation:toastIn 2.4s ease forwards}
+  @keyframes toastIn{0%{opacity:0;transform:translateY(10px) scale(.98)}14%,86%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(8px) scale(.98)}}
+
+  .loading{
+    position:absolute;z-index:40;inset:0;
+    background:rgba(246,248,250,.86);
+    backdrop-filter:blur(10px);
+    display:none;
+    align-items:center;justify-content:center;
+    flex-direction:column;gap:14px;
+    text-align:center;color:#223047;font-weight:900;
+    padding:0 30px;
+  }
+  .loading.show{display:flex}
+  .loader{
+    width:54px;height:54px;border-radius:50%;
+    border:4px solid #DCE8F7;border-top-color:var(--blue);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading b{font-size:15px;letter-spacing:.02em}
+  .loading .steps{font-size:12px;color:var(--sub);font-weight:600;line-height:1.7;max-width:240px}
+  .loading .steps i{display:block;opacity:.35;transition:opacity .3s ease,color .3s ease;font-style:normal}
+  .loading .steps i.active{opacity:1;color:var(--blue)}
+  .loading .steps i.done{opacity:1;color:var(--green)}
+  .loading .steps i.done::before{content:"✓ ";font-weight:950}
+  .loading .steps i.active::before{content:"• "}
+
+  /* ============== Coin animation overlay ============== */
+  .coin{
+    position:absolute;z-index:25;
+    width:22px;height:22px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, #FFE070, #E0A11A 70%);
+    box-shadow:0 6px 14px rgba(224,161,26,.45), inset 0 0 0 1.5px rgba(255,255,255,.4);
+    pointer-events:none;
+    opacity:0;
+  }
+  .coin.fly{animation:coinFly .9s cubic-bezier(.4,.4,.6,1) forwards}
+  @keyframes coinFly{
+    0%{opacity:0;transform:translateY(0) scale(.6)}
+    20%{opacity:1;transform:translateY(-30px) scale(1)}
+    100%{opacity:0;transform:translate(60px,-180px) scale(.5) rotate(120deg)}
+  }
+</style>
+</head>
+<body>
+  <main class="phone" aria-label="iPhone H5 Prototype">
+    <div class="phone-inner">
+      <div class="statusbar">
+        <span>9:41</span>
+        <div class="island"></div>
+        <div class="battery"><span>5G</span><div class="battery-icon"><span></span></div></div>
+      </div>
+
+      <!-- 1. 首页 -->
+      <section class="screen active" id="home" data-title="首页">
+        <div class="hero compact">
+          <div class="hero-top">
+            <div>
+              <div class="brand-mini">MoneyMate AI</div>
+              <h1>财小搭</h1>
+              <div class="hero-sub">大学生陪伴式理财智能体</div>
+            </div>
+            <div class="hero-balance">
+              <span>本月可用</span>
+              <b><span class="hero-num" data-to="320">0</span><i class="u">元</i></b>
+              <em>结余率 12.8% ↑</em>
+            </div>
+          </div>
+        </div>
+
+        <!-- 财务速览 -->
+        <div class="card snapshot-card">
+          <div class="card-title">
+            <b>财务速览</b>
+            <span>10 月 · 实时</span>
+          </div>
+          <div class="snapshot">
+            <div class="snap-item">
+              <span>本月支出</span>
+              <b>2180<i class="u">元</i></b>
+              <em class="trend down">较上月 −6%</em>
+            </div>
+            <div class="snap-item">
+              <span>应急金</span>
+              <b>320<i class="u">/1000</i></b>
+              <em class="trend up">32% 完成</em>
+            </div>
+            <div class="snap-item">
+              <span>本周已存</span>
+              <b>+80<i class="u">元</i></b>
+              <em class="trend up">达标</em>
+            </div>
+          </div>
+        </div>
+
+        <!-- 本周攒钱微图 -->
+        <div class="card">
+          <div class="card-title">
+            <b>本周攒钱</b>
+            <span>第 5 / 12 周</span>
+          </div>
+          <div class="week-grid">
+            <div class="day done"><b>12</b><span>一</span></div>
+            <div class="day done"><b>10</b><span>二</span></div>
+            <div class="day done"><b>15</b><span>三</span></div>
+            <div class="day done"><b>13</b><span>四</span></div>
+            <div class="day active"><b>30</b><span>五</span></div>
+            <div class="day"><b>—</b><span>六</span></div>
+            <div class="day"><b>—</b><span>日</span></div>
+          </div>
+        </div>
+
+        <!-- 功能入口 -->
+        <div class="feature-grid">
+          <div class="feature-cell pressable" onclick="go('profile')">
+            <div class="feature-mark"></div>
+            <b>账单分析</b>
+            <span>BILL</span>
+          </div>
+          <div class="feature-cell pressable" onclick="go('plan')">
+            <div class="feature-mark green"></div>
+            <b>攒钱计划</b>
+            <span>SAVING</span>
+          </div>
+          <div class="feature-cell pressable" onclick="go('chat')">
+            <div class="feature-mark orange"></div>
+            <b>AI 搭子</b>
+            <span>COMPANION</span>
+          </div>
+          <div class="feature-cell pressable" onclick="go('review')">
+            <div class="feature-mark purple"></div>
+            <b>每周复盘</b>
+            <span>REVIEW</span>
+          </div>
+        </div>
+
+        <button class="btn" onclick="go('profile')">开始生成我的理财画像 <span>→</span></button>
+      </section>
+
+      <!-- 2. 用户画像问卷页 -->
+      <section class="screen" id="profile" data-title="画像">
+        <div class="top-row">
+          <button class="back" onclick="go('home')">‹ 返回</button>
+          <div class="step-dots" id="dots-profile">
+            <i class="on"></i><i></i><i></i><i></i><i></i>
+          </div>
+        </div>
+        <h2>先认识一下你的用钱习惯</h2>
+
+        <div class="question">
+          <h3><span class="qno">1</span>每月可支配金额</h3>
+          <div class="option-grid">
+            <button class="option" data-group="q1">1000 以下</button>
+            <button class="option selected" data-group="q1">1000–2000</button>
+            <button class="option" data-group="q1">2000–3000</button>
+            <button class="option" data-group="q1">3000 以上</button>
+          </div>
+        </div>
+        <div class="question">
+          <h3><span class="qno">2</span>主要收入来源</h3>
+          <div class="option-grid">
+            <button class="option selected" data-group="q2">生活费</button>
+            <button class="option" data-group="q2">兼职</button>
+            <button class="option" data-group="q2">奖学金</button>
+            <button class="option" data-group="q2">实习工资</button>
+          </div>
+        </div>
+        <div class="question">
+          <h3><span class="qno">3</span>当前最想实现的目标</h3>
+          <div class="option-grid one">
+            <button class="option" data-group="q3">控制月光</button>
+            <button class="option" data-group="q3">攒钱买设备</button>
+            <button class="option" data-group="q3">攒旅行基金</button>
+            <button class="option selected" data-group="q3">建立应急金</button>
+            <button class="option" data-group="q3">学习理财知识</button>
+          </div>
+        </div>
+        <div class="question">
+          <h3><span class="qno">4</span>风险偏好</h3>
+          <div class="option-grid one">
+            <button class="option selected" data-group="q4">保守，不想亏钱</button>
+            <button class="option" data-group="q4">可以接受小波动</button>
+            <button class="option" data-group="q4">想了解基金等投资</button>
+          </div>
+        </div>
+        <div class="question">
+          <h3><span class="qno">5</span>你觉得最大的问题</h3>
+          <div class="option-grid one">
+            <button class="option selected" data-group="q5">不知道钱花哪了</button>
+            <button class="option" data-group="q5">想攒钱但坚持不了</button>
+            <button class="option" data-group="q5">容易冲动消费</button>
+            <button class="option" data-group="q5">看不懂理财产品</button>
+          </div>
+        </div>
+
+        <div class="note-box">
+          <div class="note-mark"></div>
+          <div>
+            <b>画像小结</b>
+            <p>已识别 <b id="pickedCount">5</b> 项偏好，AI 将据此生成专属理财建议。</p>
+          </div>
+        </div>
+        <button class="btn" onclick="go('import')">生成我的财务画像 <span>→</span></button>
+      </section>
+
+      <!-- 3. 账单导入页 -->
+      <section class="screen" id="import" data-title="导入">
+        <div class="top-row">
+          <button class="back" onclick="go('profile')">‹ 返回</button>
+          <div class="step-dots"><i class="done"></i><i class="on"></i><i></i><i></i><i></i></div>
+        </div>
+        <h2>导入账单</h2>
+
+        <div class="upload-grid">
+          <button class="upload-card pressable" onclick="runAnalyze('截图')">
+            <div class="upload-mark"></div>
+            <div><b>上传账单截图</b><span>支持微信 / 支付宝</span></div>
+          </button>
+          <button class="upload-card pressable" onclick="runAnalyze('Excel')">
+            <div class="upload-mark green"></div>
+            <div><b>导入 Excel 账单</b><span>自动读取分类与金额</span></div>
+          </button>
+          <button class="upload-card pressable" onclick="runAnalyze('示例')">
+            <div class="upload-mark yellow"></div>
+            <div><b>使用示例账单</b><span>一键体验 AI 报告</span></div>
+          </button>
+        </div>
+
+        <div class="card tight">
+          <div class="card-title"><b>示例账单</b><span>10 月 · 共 7 条</span></div>
+          <table>
+            <thead><tr><th>日期</th><th>类型</th><th>金额</th></tr></thead>
+            <tbody>
+              <tr><td>10/01</td><td>外卖</td><td>38</td></tr>
+              <tr><td>10/02</td><td>奶茶</td><td>18</td></tr>
+              <tr><td>10/04</td><td>学习资料</td><td>85</td></tr>
+              <tr><td>10/07</td><td>交通</td><td>20</td></tr>
+              <tr><td>10/09</td><td>购物</td><td>126</td></tr>
+              <tr><td>10/12</td><td>娱乐</td><td>68</td></tr>
+              <tr><td>10/15</td><td>外卖</td><td>42</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <button class="btn" onclick="runAnalyze('示例')">开始 AI 分析 <span>→</span></button>
+      </section>
+
+      <!-- 4. AI 消费分析报告页 -->
+      <section class="screen" id="report" data-title="报告">
+        <div class="top-row">
+          <button class="back" onclick="go('import')">‹ 返回</button>
+          <div class="step-dots"><i class="done"></i><i class="done"></i><i class="on"></i><i></i><i></i></div>
+        </div>
+        <h2>本月消费诊断</h2>
+
+        <div class="data-grid">
+          <div class="data-card"><span>本月收入</span><b><span class="countup" data-to="2500">2500</span><span class="u">元</span></b></div>
+          <div class="data-card warn"><span>本月支出</span><b><span class="countup" data-to="2180">2180</span><span class="u">元</span></b></div>
+          <div class="data-card good"><span>本月结余</span><b><span class="countup" data-to="320">320</span><span class="u">元</span></b></div>
+          <div class="data-card good"><span>结余率</span><b><span class="countup" data-to="12.8" data-decimals="1">12.8</span><span class="u">%</span></b></div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="card-title"><b>消费分类</b><span>占本月支出</span></div>
+          <div class="bar-row">
+            <div class="bar-label"><b>餐饮</b><span class="v">860 元 · 39%</span></div>
+            <div class="bar-track"><div class="bar-fill red" data-w="39"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><b>娱乐</b><span class="v">420 元 · 19%</span></div>
+            <div class="bar-track"><div class="bar-fill orange" data-w="19"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><b>购物</b><span class="v">360 元 · 17%</span></div>
+            <div class="bar-track"><div class="bar-fill" data-w="17"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><b>学习</b><span class="v">280 元 · 13%</span></div>
+            <div class="bar-track"><div class="bar-fill green" data-w="13"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-label"><b>交通通信</b><span class="v">260 元 · 12%</span></div>
+            <div class="bar-track"><div class="bar-fill" data-w="12"></div></div>
+          </div>
+        </div>
+
+        <div class="card diagnosis">
+          <span class="tag blue">AI 诊断</span>
+          <div class="ai-text" id="aiReport" style="margin-top:10px"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><b>下月建议</b></div>
+          <div class="suggest-list">
+            <div>餐饮预算控制在 700 元以内</div>
+            <div>娱乐预算控制在 300 元以内</div>
+            <div>每周固定攒 80 元</div>
+            <div>先建立 1000 元应急金，再考虑低风险理财</div>
+          </div>
+        </div>
+
+        <button class="btn" onclick="go('plan')">生成我的攒钱计划 <span>→</span></button>
+      </section>
+
+      <!-- 5. 攒钱计划页 -->
+      <section class="screen" id="plan" data-title="计划">
+        <div class="top-row">
+          <button class="back" onclick="go('report')">‹ 返回</button>
+          <div class="step-dots"><i class="done"></i><i class="done"></i><i class="done"></i><i class="on"></i><i></i></div>
+        </div>
+        <h2>AI 攒钱计划</h2>
+
+        <div class="card plan-hero">
+          <div class="row-line"><span>目标</span><b>3 个月 · 1000 元应急金</b></div>
+          <div class="row-line"><span>当前可用结余</span><b>320 元 / 月</b></div>
+          <div class="row-line"><span>推荐策略</span><b>每周攒 80 元</b></div>
+          <div class="row-line"><span>预计完成</span><b>12 周</b></div>
+        </div>
+
+        <div class="plan-options">
+          <div class="plan-card" onclick="pickPlan(this,'轻松版')">
+            <b>轻松版</b>
+            <p>每周 50 元 · 3 个月 600 元</p>
+          </div>
+          <div class="plan-card recommended" onclick="pickPlan(this,'标准版')">
+            <span class="tag">推荐</span>
+            <b>标准版</b>
+            <p>每周 80 元 · 3 个月 960 元</p>
+          </div>
+          <div class="plan-card" onclick="pickPlan(this,'挑战版')">
+            <b>挑战版</b>
+            <p>每周 120 元 · 3 个月 1440 元</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><b>本周任务</b><span>预计 +78 元</span></div>
+          <div class="task" onclick="dropCoin(this,30)">
+            <div class="task-mark orange"></div>
+            <div><b>少点 2 次外卖</b><span>预计节省 60 元</span></div>
+            <span class="amt">+60</span>
+          </div>
+          <div class="task" onclick="dropCoin(this,18)">
+            <div class="task-mark"></div>
+            <div><b>少喝 1 杯奶茶</b><span>预计节省 18 元</span></div>
+            <span class="amt">+18</span>
+          </div>
+          <div class="task" onclick="dropCoin(this,78)">
+            <div class="task-mark green"></div>
+            <div><b>本周自动转入应急金</b><span>每周日 20:00</span></div>
+            <span class="amt">+78</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="progress-head">
+            <b><span id="emFund">320</span> / 1000 元</b>
+            <span><span id="emFundPct">32</span>%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="emFundBar" data-w="32"></div></div>
+        </div>
+
+        <button class="btn green" onclick="toast('已开启提醒：每周日 20:00 提醒你复盘和攒钱')">开启每周攒钱提醒</button>
+        <button class="btn secondary" onclick="go('chat')">问问 AI 搭子 <span>→</span></button>
+      </section>
+
+      <!-- 6. AI 搭子聊天页 (Coze 嵌入) -->
+      <section class="screen chat-screen" id="chat" data-title="聊天">
+        <div class="chat-header">
+          <button class="back" onclick="go('plan')">‹</button>
+          <div class="avatar">M</div>
+          <div class="who"><b>财小搭 AI</b><span>在线 · 理财陪伴搭子</span></div>
+          <button class="chat-new" onclick="resetCozeConversation()">新会话</button>
+        </div>
+        <div id="cozeRoot"></div>
+        <div class="chat-loading" id="cozeLoading">
+          <div class="loader"></div>
+          <div>正在加载 AI 搭子…</div>
+        </div>
+      </section>
+
+      <!-- 7. 每周复盘页 -->
+      <section class="screen" id="review" data-title="复盘">
+        <div class="top-row">
+          <button class="back" onclick="go('chat')">‹ 返回</button>
+          <div class="step-dots"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="on"></i></div>
+        </div>
+        <h2>本周理财复盘</h2>
+
+        <div class="data-grid">
+          <div class="data-card"><span>本周预算</span><b>500<span class="u">元</span></b></div>
+          <div class="data-card warn"><span>实际支出</span><b>462<span class="u">元</span></b></div>
+          <div class="data-card good"><span>本周结余</span><b>+38<span class="u">元</span></b></div>
+          <div class="data-card good"><span>本周攒钱</span><b>+80<span class="u">元</span></b></div>
+        </div>
+
+        <div class="card">
+          <div class="progress-head"><b>目标完成度</b><span>32%</span></div>
+          <div class="progress-track"><div class="progress-fill" data-w="32"></div></div>
+        </div>
+
+        <div class="card diagnosis">
+          <span class="tag blue">AI 复盘</span>
+          <div class="ai-text" style="margin-top:10px">你本周整体控制得不错，实际支出低于预算 38 元。
+
+<b>表现最好</b>
+学习和交通支出稳定，没有明显异常。
+
+<b>需要注意</b>
+餐饮支出仍然偏高，外卖消费有 3 次集中在晚上。建议下周提前规划晚餐，减少临时点外卖。</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><b>下周建议</b><span>自动生成</span></div>
+          <div class="suggest-list">
+            <div>餐饮预算 160 元，提前规划晚餐</div>
+            <div>娱乐预算 80 元，优先低成本休闲</div>
+            <div>继续每周攒 80 元，可额外多攒 60 元</div>
+          </div>
+        </div>
+
+        <button class="btn" onclick="toast('已生成下周预算 · 餐饮 160 · 娱乐 80 · 购物 100 · 交通 60')">调整下周预算</button>
+        <button class="btn secondary" onclick="go('home')">返回首页 <span>→</span></button>
+      </section>
+
+      <button class="float" id="floatBtn" onclick="go('chat')">财小搭 AI</button>
+      <div class="toast" id="toast"></div>
+      <div class="loading" id="loading">
+        <div class="loader"></div>
+        <b id="loadingTitle">AI 正在分析账单</b>
+        <div class="steps" id="loadingSteps">
+          <i data-k="ocr">读取账单数据</i>
+          <i data-k="cat">识别消费分类</i>
+          <i data-k="risk">生成风险提示</i>
+          <i data-k="plan">匹配攒钱策略</i>
+        </div>
+      </div>
+    </div>
+  </main>
+
+<!-- Coze Web SDK -->
+<script src="https://lf-cdn.coze.cn/obj/unpkg/flow-platform/chat-app-sdk/1.2.0-beta.20/libs/cn/index.js"></script>
+<script>
+  /* ========== Coze 配置（演示用 · 已硬编码） ========== */
+  const COZE_BOT_ID = "7640318221518372927";
+  const COZE_PAT = "pat_TOHZ8gibapRCAI6XFoVoVsgBDtcpCrWWy2G5U5e5oUpHENTFNCkYG3cbZwO6GgmU";
+
+  /* ========== 路由 ========== */
+  const screenIds = ['home','profile','import','report','plan','chat','review'];
+  let cozeInited = false;
+  let cozeClient = null;
+  let currentCozeUserId = makeCozeDemoUserId();
+
+  function makeCozeDemoUserId(){
+    return 'moneymate_demo_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function restoreCozeLoading(){
+    const loadingNode = document.getElementById('cozeLoading');
+    if(!loadingNode) return;
+    loadingNode.classList.remove('hidden');
+    loadingNode.innerHTML = '<div class="loader"></div><div>正在加载 AI 搭子…</div>';
+  }
+
+  function resetCozeConversation(){
+    restoreCozeLoading();
+    try{
+      if(cozeClient && typeof cozeClient.destroy === 'function') cozeClient.destroy();
+    }catch(err){
+      console.warn('Coze destroy failed', err);
+    }
+    const root = document.getElementById('cozeRoot');
+    if(root) root.innerHTML = '';
+    currentCozeUserId = makeCozeDemoUserId();
+    cozeClient = null;
+    cozeInited = false;
+    initCoze();
+  }
+
+  function go(id){
+    if(!screenIds.includes(id)) return;
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const target = document.getElementById(id);
+    target.classList.add('active');
+    target.scrollTop = 0;
+    const floatBtn = document.getElementById('floatBtn');
+    floatBtn.style.display = (id === 'chat' || id === 'home') ? (id==='chat'?'none':'flex') : 'flex';
+    if(id === 'home') floatBtn.style.display = 'none';
+
+    // 触发各页面进入动画
+    if(id === 'report') runReportAnimations();
+    if(id === 'plan') runPlanAnimations();
+    if(id === 'review') runReviewAnimations();
+    if(id === 'chat') initCoze();
+  }
+
+  /* ========== 画像选项 ========== */
+  document.querySelectorAll('.option').forEach(option => {
+    option.addEventListener('click', () => {
+      const group = option.dataset.group;
+      if(group){
+        document.querySelectorAll(`.option[data-group="${group}"]`).forEach(o => o.classList.remove('selected'));
+        option.classList.add('selected');
+        // micro pulse
+        option.animate(
+          [{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],
+          {duration:220,easing:'ease-out'}
+        );
+        const picked = new Set();
+        document.querySelectorAll('.option.selected').forEach(o=>picked.add(o.dataset.group));
+        const c = document.getElementById('pickedCount');
+        if(c) c.textContent = picked.size;
+      }
+    });
+  });
+
+  /* ========== Toast ========== */
+  function toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('show');
+    void t.offsetWidth;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  /* ========== 分析中加载 ========== */
+  function runAnalyze(source){
+    const loading = document.getElementById('loading');
+    const title = document.getElementById('loadingTitle');
+    title.textContent = source === '示例' ? 'AI 正在分析示例账单' : `AI 正在分析${source}账单`;
+    const steps = document.querySelectorAll('#loadingSteps i');
+    steps.forEach(s => s.classList.remove('active','done'));
+    loading.classList.add('show');
+
+    const order = ['ocr','cat','risk','plan'];
+    order.forEach((k, i) => {
+      setTimeout(()=>{
+        steps.forEach(s => s.classList.remove('active'));
+        const cur = document.querySelector(`#loadingSteps i[data-k="${k}"]`);
+        if(cur) cur.classList.add('active');
+        // mark prev done
+        for(let j=0;j<i;j++){
+          const prev = document.querySelector(`#loadingSteps i[data-k="${order[j]}"]`);
+          if(prev){prev.classList.remove('active');prev.classList.add('done');}
+        }
+      }, 250 + i*420);
+    });
+
+    setTimeout(()=>{
+      // mark all done
+      steps.forEach(s=>{s.classList.remove('active');s.classList.add('done')});
+    }, 250 + order.length*420);
+
+    setTimeout(() => {
+      loading.classList.remove('show');
+      go('report');
+    }, 250 + order.length*420 + 350);
+  }
+
+  /* ========== 首页 hero 数字 ========== */
+  function bootHomeMetrics(){
+    const node = document.querySelector('.hero-num');
+    if(!node) return;
+    const to = parseInt(node.dataset.to,10);
+    const dur = 1100;
+    const start = performance.now();
+    const tick = (now)=>{
+      const t = Math.min(1,(now-start)/dur);
+      const eased = 1 - Math.pow(1-t,3);
+      node.textContent = Math.round(to*eased);
+      if(t<1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  /* ========== 报告页：bar + 数字 + 流式 AI 文案 ========== */
+  let reportPlayed = false;
+  function runReportAnimations(){
+    if(reportPlayed) return;
+    reportPlayed = true;
+
+    // count up
+    document.querySelectorAll('#report .countup').forEach(node=>{
+      const to = parseFloat(node.dataset.to);
+      const dec = parseInt(node.dataset.decimals||'0',10);
+      const dur = 900;
+      const start = performance.now();
+      const tick = (now)=>{
+        const t = Math.min(1,(now-start)/dur);
+        const eased = 1 - Math.pow(1-t,3);
+        const cur = (to * eased).toFixed(dec);
+        node.textContent = cur;
+        if(t<1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+
+    // bars
+    setTimeout(()=>{
+      document.querySelectorAll('#report .bar-fill').forEach((b,i)=>{
+        setTimeout(()=>{ b.style.width = b.dataset.w + '%'; }, i*120);
+      });
+    }, 200);
+
+    // streaming AI text
+    const target = document.getElementById('aiReport');
+    target.innerHTML = '';
+    const fullText = `你属于"目标攒钱型 + 稳健保守型"用户。
+
+本月餐饮和娱乐支出偏高，外卖、奶茶和线上娱乐消费较集中。月结余 320 元，已具备攒钱空间，但缺少稳定计划。
+
+如果每周减少 2 次外卖和 2 杯奶茶，预计每月可节省 240–320 元。`;
+    let idx = 0;
+    target.innerHTML = '<span class="caret"></span>';
+    const caret = target.querySelector('.caret');
+    function typeStep(){
+      if(idx >= fullText.length){
+        caret.remove();
+        return;
+      }
+      const chunk = fullText.slice(idx, idx + (Math.random() > 0.7 ? 2 : 1));
+      idx += chunk.length;
+      const textNode = document.createTextNode(chunk);
+      target.insertBefore(textNode, caret);
+      setTimeout(typeStep, 18 + Math.random()*24);
+    }
+    setTimeout(typeStep, 400);
+  }
+
+  /* ========== 计划页 progress ========== */
+  function runPlanAnimations(){
+    document.querySelectorAll('#plan .progress-fill, #plan .bar-fill').forEach(b=>{
+      b.style.width = '0%';
+      setTimeout(()=>{ b.style.width = b.dataset.w + '%'; }, 200);
+    });
+  }
+
+  /* ========== 复盘页 progress ========== */
+  function runReviewAnimations(){
+    document.querySelectorAll('#review .progress-fill').forEach(b=>{
+      b.style.width = '0%';
+      setTimeout(()=>{ b.style.width = b.dataset.w + '%'; }, 200);
+    });
+  }
+
+  /* ========== 计划选择 ========== */
+  function pickPlan(card, name){
+    document.querySelectorAll('#plan .plan-card').forEach(c=>{
+      c.classList.remove('recommended');
+      c.querySelector('.tag')?.remove();
+    });
+    card.classList.add('recommended');
+    if(!card.querySelector('.tag')){
+      const t = document.createElement('span');
+      t.className = 'tag';
+      t.textContent = '已选';
+      card.appendChild(t);
+    }
+    toast(`已切换到「${name}」计划`);
+  }
+
+  /* ========== 应急金 +金币动效 ========== */
+  let emFundVal = 320;
+  function dropCoin(taskEl, amount){
+    const inner = document.querySelector('.phone-inner');
+    const rect = taskEl.getBoundingClientRect();
+    const innerRect = inner.getBoundingClientRect();
+    const coin = document.createElement('div');
+    coin.className = 'coin';
+    coin.style.left = (rect.right - innerRect.left - 30) + 'px';
+    coin.style.top = (rect.top - innerRect.top + 8) + 'px';
+    inner.appendChild(coin);
+    requestAnimationFrame(()=>coin.classList.add('fly'));
+    setTimeout(()=>coin.remove(), 1000);
+
+    // bump fund
+    emFundVal = Math.min(1000, emFundVal + amount);
+    const fundNode = document.getElementById('emFund');
+    const pctNode = document.getElementById('emFundPct');
+    const bar = document.getElementById('emFundBar');
+    if(fundNode){
+      const from = parseInt(fundNode.textContent,10);
+      const to = emFundVal;
+      const dur = 600;
+      const start = performance.now();
+      const tick = (now)=>{
+        const t = Math.min(1,(now-start)/dur);
+        const v = Math.round(from + (to-from)*(1-Math.pow(1-t,3)));
+        fundNode.textContent = v;
+        pctNode.textContent = Math.round(v/10);
+        if(t<1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      bar.style.width = (to/10) + '%';
+    }
+    toast(`本周已锁定 ${amount} 元 → 应急金`);
+  }
+
+  /* ========== Coze 嵌入 ========== */
+  function initCoze(){
+    if(cozeInited) return;
+    cozeInited = true;
+    const loadingNode = document.getElementById('cozeLoading');
+
+    function ready(){
+      try{
+        cozeClient = new CozeWebSDK.WebChatClient({
+          config: { type:'bot', bot_id: COZE_BOT_ID, isIframe: false },
+          auth: {
+            type: 'token',
+            token: COZE_PAT,
+            onRefreshToken: () => COZE_PAT
+          },
+          userInfo: {
+            id: currentCozeUserId,
+            url: '',
+            nickname: '财小搭 AI 用户'
+          },
+          ui: {
+            base: { layout: 'mobile', zIndex: 1, lang: 'zh-CN' },
+            chatBot: {
+              title: '财小搭 AI',
+              uploadable: true,
+              isNeedAddNewConversation: true,
+              isNeedQuote: true,
+              isNeedAudio: false,
+              width: 355,
+              el: document.getElementById('cozeRoot'),
+              onHide: () => {},
+              onShow: () => {}
+            },
+            asstBtn: { isNeed: false },
+            footer: { isShow: false },
+            header: { isShow: false }
+          }
+        });
+        setTimeout(()=>{
+          if(cozeClient && typeof cozeClient.showChatBot === 'function') cozeClient.showChatBot();
+          loadingNode.classList.add('hidden');
+        }, 700);
+      }catch(err){
+        console.error('Coze init failed', err);
+        loadingNode.innerHTML = '<div style="text-align:center;line-height:1.6;font-size:12px;color:#687386;padding:0 24px">AI 搭子暂时无法加载<br/>请检查网络或刷新页面</div>';
+      }
+    }
+
+    if(window.CozeWebSDK){
+      ready();
+    }else{
+      // wait for sdk
+      let tries = 0;
+      const iv = setInterval(()=>{
+        tries++;
+        if(window.CozeWebSDK){ clearInterval(iv); ready(); }
+        else if(tries > 40){ clearInterval(iv); loadingNode.innerHTML = '<div style="text-align:center;line-height:1.6;font-size:12px;color:#687386;padding:0 24px">SDK 加载超时<br/>请检查网络</div>'; }
+      }, 150);
+    }
+  }
+
+  /* ========== boot ========== */
+  document.addEventListener('DOMContentLoaded', ()=>{
+    bootHomeMetrics();
+    document.getElementById('floatBtn').style.display='none';
+  });
+</script>
+</body>
+</html>
